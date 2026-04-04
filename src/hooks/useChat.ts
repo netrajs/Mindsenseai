@@ -11,18 +11,25 @@ export function useChat() {
     const [error, setError] = useState<string | null>(null);
     const abortControllerRef = useRef<AbortController | null>(null);
 
+    const generateId = () => {
+        if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+            return crypto.randomUUID();
+        }
+        return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+    };
+
     const sendMessage = useCallback(async (content: string, currentRiskScore?: number) => {
         if (!content.trim() || isLoading) return;
 
         const userMessage: Message = {
-            id: crypto.randomUUID(),
+            id: generateId(),
             role: "user",
             content: content.trim(),
             timestamp: new Date(),
         };
 
         const assistantMessage: Message = {
-            id: crypto.randomUUID(),
+            id: generateId(),
             role: "assistant",
             content: "",
             timestamp: new Date(),
