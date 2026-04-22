@@ -3,23 +3,10 @@ from pydantic import BaseModel  # type: ignore
 import re
 
 import importlib.util
-HAS_TRANSFORMERS = importlib.util.find_spec("transformers") is not None
+HAS_TRANSFORMERS = False
 emotion_analyzer = None
 _transformer_failed = False
-
-if HAS_TRANSFORMERS:
-    try:
-        print("[TextAnalysis] Eagerly loading HuggingFace emotion model to prevent cold starts...")
-        from transformers import pipeline  # type: ignore
-        emotion_analyzer = pipeline(
-            "text-classification",
-            model="j-hartmann/emotion-english-distilroberta-base",
-            top_k=None,
-        )
-        print("[TextAnalysis] Model loaded successfully, will stay active in memory.")
-    except Exception as e:
-        print(f"[TextAnalysis] Eager load failed: {e}")
-        _transformer_failed = True
+print("[TextAnalysis] Transformers disabled. Using keyword-based analysis engine.")
 
 router = APIRouter()
 

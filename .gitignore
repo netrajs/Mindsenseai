@@ -23,10 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 
-# Environment & Prep
-.env
+# Virtual env & cache
 .venv/
 backend/__pycache__/
-hackathon_qa_prep.txt
-hackathon_qa_prep.txt
-hackathon_qa_prep.txt

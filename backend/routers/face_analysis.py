@@ -10,36 +10,9 @@ import cv2  # type: ignore
 import shutil
 from pathlib import Path
 
-# ── DeepFace Bootloader Injection ─────────────────────────────────────────────
-# The official DeepFace v1.0 Github URL is permanently 404. It causes cloud
-# deploys to repeatedly download a 9-byte error file and crash.  We bundle a
-# valid .h5 weight file and copy it aggressively.
-home = str(Path.home())
-df_weights_dir = os.path.join(home, ".deepface", "weights")
-target_weights = os.path.join(df_weights_dir, "facial_expression_model_weights.h5")
-bundled_weights = os.path.join(
-    os.path.dirname(__file__), "..", "models", "facial_expression_model_weights.h5"
-)
-
-os.makedirs(df_weights_dir, exist_ok=True)
-if os.path.exists(bundled_weights) and not os.path.exists(target_weights):
-    print(f"[Bootloader] Injecting bundled DeepFace weights into {target_weights}...")
-    shutil.copy(bundled_weights, target_weights)
-
 import importlib.util
-HAS_DEEPFACE = importlib.util.find_spec("deepface") is not None
-if HAS_DEEPFACE:
-    print("[FaceAnalysis] ✅ DeepFace detected. Will load lazily on first request.")
-    # Eagerly check that TensorFlow can actually import (NumPy 2.x breaks it)
-    try:
-        import tensorflow as tf  # type: ignore  # noqa: F401
-        print(f"[FaceAnalysis] ✅ TensorFlow {tf.__version__} loaded OK")
-    except Exception as tf_err:
-        print(f"[FaceAnalysis] ❌ TensorFlow import FAILED — likely NumPy>=2: {tf_err}")
-        print("[FaceAnalysis]    Fix: pip install 'numpy<2' then restart the server.")
-        HAS_DEEPFACE = False
-else:
-    print("[FaceAnalysis] ⚠️ DeepFace not available.")
+HAS_DEEPFACE = False
+print("[FaceAnalysis] DeepFace disabled for lightweight mode. Using OpenCV Haar Cascades.")
 
 router = APIRouter()
 

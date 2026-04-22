@@ -12,10 +12,14 @@ export function useChat() {
     const abortControllerRef = useRef<AbortController | null>(null);
 
     const generateId = () => {
-        if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-            return crypto.randomUUID();
+        try {
+            if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+                return crypto.randomUUID();
+            }
+        } catch (e) {
+            console.warn("randomUUID failed, falling back", e);
         }
-        return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+        return Date.now().toString(36) + "-" + Math.random().toString(36).substring(2, 15);
     };
 
     const sendMessage = useCallback(async (content: string, currentRiskScore?: number) => {
